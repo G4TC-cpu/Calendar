@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cannabis Compliance Calendar — Interactive Edition | May 2026 - May 2027</title>
+<meta name="description" content="An interactive Maryland cannabis compliance calendar. Track your deadlines, filter by month, mark them done.">
+<style>
+  :root {
+    --purple: #7251a2;
+    --cream: #fffbf0;
+    --brown: #5b381a;
+    --deep-purple: #4a2d70;
+    --soft-purple: #c8b8e0;
+    --very-soft-purple: #ede4f7;
+    --ivory: #f5ede0;
+    --warm-tan: #8a6a4a;
+    --dark-brown: #3d2410;
+    --paper: #faf3e3;
+    --overdue: #c44d2c;
+    --overdue-bg: #fce9e2;
+    --done: #6b8e4e;
+    --done-bg: #e8f0db;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: var(--cream);
+    color: var(--dark-brown);
+    font-family: 'Times New Roman', Times, serif;
+    line-height: 1.5;
+  }
+  body { border-left: 4px solid var(--purple); min-height: 100vh; padding-bottom: 60px; }
+  .sans { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+
+  header { padding: 24px 0 16px; border-bottom: 0.5px solid var(--purple); }
+  .masthead { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; letter-spacing: 0.05em; }
+  .masthead .left { color: var(--purple); }
+  .masthead .right { color: var(--brown); font-weight: normal; }
+
+  .hero { padding: 36px 0 12px; text-align: center; }
+  h1 { font-size: 44px; color: var(--deep-purple); font-weight: normal; line-height: 1.1; }
+  h1 .italic { font-style: italic; color: var(--purple); }
+  .deck { font-style: italic; color: var(--brown); font-size: 15px; margin-top: 12px; }
+
+  .progress-section {
+    background: var(--paper);
+    border-left: 3px solid var(--purple);
+    padding: 24px 28px;
+    border-radius: 4px;
+    margin: 28px 0 20px;
+  }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 12px; }
+  .progress-label { font-family: 'Helvetica Neue', sans-serif; font-size: 11px; font-weight: bold; letter-spacing: 0.06em; color: var(--purple); }
+  .progress-stats { font-family: 'Times New Roman', serif; font-style: italic; color: var(--deep-purple); font-size: 18px; }
+  .progress-stats .num { font-style: normal; font-weight: bold; }
+  .progress-bar {
+    height: 8px;
+    background: var(--very-soft-purple);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--purple);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-quote {
+    font-style: italic;
+    font-size: 13.5px;
+    color: var(--brown);
+    margin-top: 14px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    padding: 14px 0;
+    border-bottom: 0.5px solid var(--warm-tan);
+  }
+  .filter-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .filter-group .label {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    color: var(--purple);
+    margin-right: 4px;
+  }
+  .pill {
+    padding: 6px 12px;
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--warm-tan);
+    background: transparent;
+    color: var(--brown);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .pill:hover { background: var(--ivory); }
+  .pill.active {
+    background: var(--purple);
+    color: var(--cream);
+    border-color: var(--purple);
+  }
+  .pill.print-btn {
+    border-color: var(--brown);
+    color: var(--brown);
+  }
+  .pill.print-btn:hover { background: var(--brown); color: var(--cream); }
+  .pill.reset-btn {
+    border-color: var(--overdue);
+    color: var(--overdue);
+  }
+  .pill.reset-btn:hover { background: var(--overdue); color: var(--cream); }
+
+  .controls-right { margin-left: auto; display: flex; gap: 8px; }
+
+  .month-section {
+    margin-bottom: 36px;
+    padding-top: 6px;
+  }
+  .month-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 14px 0 8px;
+    border-bottom: 0.5px solid var(--brown);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .month-name {
+    font-size: 28px;
+    color: var(--deep-purple);
+  }
+  .month-name .year { font-style: italic; color: var(--soft-purple); font-size: 22px; margin-left: 8px; }
+  .month-focus {
+    font-style: italic;
+    color: var(--purple);
+    font-size: 16px;
+  }
+  .month-progress {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 11px;
+    color: var(--brown);
+    letter-spacing: 0.04em;
+  }
+
+  .month-summary {
+    background: var(--paper);
+    padding: 14px 18px;
+    border-radius: 4px;
+    border-left: 2px solid var(--soft-purple);
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--dark-brown);
+  }
+
+  .deadline-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .deadline {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--ivory);
+    border-radius: 4px;
+    border-left: 3px solid var(--warm-tan);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .deadline:hover { background: var(--paper); }
+  .deadline.done {
+    background: var(--done-bg);
+    border-left-color: var(--done);
+    opacity: 0.7;
+  }
+  .deadline.done .deadline-title,
+  .deadline.done .deadline-detail {
+    text-decoration: line-through;
+    text-decoration-color: var(--done);
+  }
+  .deadline.overdue {
+    background: var(--overdue-bg);
+    border-left-color: var(--overdue);
+  }
+  .deadline.overdue .deadline-date { color: var(--overdue); font-weight: bold; }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--warm-tan);
+    border-radius: 4px;
+    background: var(--cream);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 1px;
+    position: relative;
+    transition: all 0.15s;
+  }
+  .checkbox:hover { border-color: var(--purple); }
+  .deadline.done .checkbox {
+    background: var(--done);
+    border-color: var(--done);
+  }
+  .deadline.done .checkbox::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 6px;
+    height: 11px;
+    border: solid var(--cream);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .deadline-content { flex: 1; min-width: 0; }
+  .deadline-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .deadline-date {
+    font-family: 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: bold;
+    color: var(--deep-purple);
+    font-size: 14.5px;
+  }
+  .deadline-cat {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--very-soft-purple);
+    color: var(--deep-purple);
+  }
+  .deadline-cat.tax { background: #e8d8e8; color: #5a2a5a; }
+  .deadline-cat.metrc { background: #ddebd8; color: #2d5a2d; }
+  .deadline-cat.mca { background: #f5e3d3; color: #6b4220; }
+  .deadline-cat.federal { background: var(--very-soft-purple); color: var(--deep-purple); }
+  .deadline-title {
+    font-size: 15px;
+    color: var(--dark-brown);
+    line-height: 1.45;
+    margin-top: 2px;
+  }
+  .deadline-detail {
+    font-size: 13px;
+    color: var(--brown);
+    margin-top: 6px;
+    font-style: italic;
+    line-height: 1.5;
+    display: none;
+  }
+  .deadline.expanded .deadline-detail { display: block; }
+
+  .empty-state {
+    padding: 60px 24px;
+    text-align: center;
+    color: var(--brown);
+    font-style: italic;
+  }
+
+  /* Settings panel for year-end reset */
+  .footer {
+    margin-top: 48px;
+    padding-top: 28px;
+    border-top: 0.5px solid var(--warm-tan);
+    text-align: center;
+    font-size: 12px;
+    color: var(--brown);
+  }
+  .footer .reg { font-family: 'Helvetica Neue', sans-serif; font-size: 10px; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .footer .quote { font-style: italic; }
+  .footer a { color: var(--purple); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* Print styles */
+  @media print {
+    body { border-left: none; background: white; }
+    .controls, .progress-section, header, .footer, .filter-group, .controls-right { display: none !important; }
+    .month-section { page-break-inside: avoid; page-break-after: always; }
+    .deadline { background: white !important; border: 0.5px solid #888 !important; }
+    .deadline.done { opacity: 0.5; }
+  }
+
+  /* Mobile responsiveness */
+  @media (max-width: 720px) {
+    .container { padding: 0 16px; }
+    h1 { font-size: 32px; }
+    .month-name { font-size: 22px; }
+    .controls { flex-direction: column; align-items: stretch; }
+    .controls-right { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="masthead">
+      <span class="left">GAINES 4 THE CULTURE LLC</span>
+      <span class="right">INTERACTIVE EDITION  .  VOL I  .  ISSUE 02</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <section class="hero">
+    <h1>The Cannabis <span class="italic">Compliance Calendar</span></h1>
+    <p class="deck">Track your Maryland cannabis compliance deadlines. Click off what you've done. Stay ready.</p>
+  </section>
+
+  <section class="progress-section">
+    <div class="progress-header">
+      <span class="progress-label">YOUR AUDIT-READINESS</span>
+      <span class="progress-stats"><span class="num" id="doneCount">0</span> of <span class="num" id="totalCount">0</span> deadlines completed</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <p class="progress-quote" id="progressQuote">Compliance is a system. Click any deadline to mark it done.</p>
+  </section>
+
+  <section class="controls">
+    <div class="filter-group">
+      <span class="label">SHOW:</span>
+      <button class="pill active" data-filter="all" onclick="setFilter('all')">All</button>
+      <button class="pill" data-filter="upcoming" onclick="setFilter('upcoming')">Upcoming</button>
+      <button class="pill" data-filter="overdue" onclick="setFilter('overdue')">Overdue</button>
+      <button class="pill" data-filter="done" onclick="setFilter('done')">Done</button>
+    </div>
+    <div class="filter-group">
+      <span class="label">CATEGORY:</span>
+      <button class="pill active" data-cat="all" onclick="setCategory('all')">All</button>
+      <button class="pill" data-cat="tax" onclick="setCategory('tax')">Tax</button>
+      <button class="pill" data-cat="metrc" onclick="setCategory('metrc')">METRC</button>
+      <button class="pill" data-cat="mca" onclick="setCategory('mca')">MCA</button>
+      <button class="pill" data-cat="federal" onclick="setCategory('federal')">Federal</button>
+    </div>
+    <div class="controls-right">
+      <button class="pill print-btn" onclick="window.print()">Print</button>
+      <button class="pill reset-btn" onclick="resetProgress()">Reset</button>
+    </div>
+  </section>
+
+  <main id="calendar"></main>
+
+  <div class="footer">
+    <div class="reg">© 2026 GAINES 4 THE CULTURE LLC . MARYLAND . NEW JERSEY . VIRGINIA . PENNSYLVANIA</div>
+    <div class="quote">Audit-ready operators don't get ready for inspections — they stay ready.</div>
+    <div style="margin-top: 14px;">Built by Tanyeka Alexander  .  <a href="https://gaines4theculturellc.com">gaines4theculturellc.com</a></div>
+  </div>
+</div>
+
+<script>
+const COMPLIANCE_DATA = [
+  {
+    year: 2026, month: 5, name: "May", focus: "First Full Tax Cycle",
+    summary: "Your first full launch month means your first real Form 202. Review April data for pricing, discounts, and medical/adult-use tax coding. The 20th becomes your hard close every month.",
+    deadlines: [
+      { id: "26-05-20", date: "May 20, 2026", title: "MD Form 202 for April 2026 sales", detail: "First full launch month. 12% adult-use tax on retail sales; medical sales reported but exempt.", category: "tax" },
+    ]
+  },
+  {
+    year: 2026, month: 6, name: "June", focus: "Snapshot Month",
+    summary: "June 1 is the workforce snapshot date for your MCA Annual Minority Report. Capture ownership percentages and employees by category now.",
+    deadlines: [
+      { id: "26-06-01", date: "June 1, 2026", title: "Capture workforce/ownership snapshot", detail: "For MCA Annual Minority Report: number of minority/women owners, ownership percentages, employees by category.", category: "mca" },
+      { id: "26-06-15", date: "June 15, 2026", title: "Second 2026 federal estimated tax payment", detail: "Form 1040-ES quarterly payment.", category: "federal" },
+      { id: "26-06-20", date: "June 20, 2026", title: "MD Form 202 for May 2026 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+    ]
+  },
+  {
+    year: 2026, month: 7, name: "July", focus: "MCA Reporting",
+    summary: "July 1 ownership/control update is mandatory under COMAR 14.17.16.02. Any ownership change over 5% must be reported within 10 days.",
+    deadlines: [
+      { id: "26-07-01", date: "July 1, 2026", title: "MCA ownership/control update due", detail: "Submit required information on current owners and control structure per COMAR 14.17.16.02.", category: "mca" },
+      { id: "26-07-20", date: "July 20, 2026", title: "MD Form 202 for June 2026 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+    ]
+  },
+  {
+    year: 2026, month: 8, name: "August", focus: "Annual Minority Report",
+    summary: "August 1 is your hard deadline for the MCA Annual Minority Report. File on or before — late submissions create regulatory exposure separate from any sales-cycle risk.",
+    deadlines: [
+      { id: "26-08-01", date: "August 1, 2026", title: "MCA Annual Minority Report due", detail: "Minority and women owners, ownership percentages, and minority and women employees by category.", category: "mca" },
+      { id: "26-08-20", date: "August 20, 2026", title: "MD Form 202 for July 2026 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+    ]
+  },
+  {
+    year: 2026, month: 9, name: "September", focus: "Pass-Through Returns",
+    summary: "September 15 is the extended deadline for S-corp and partnership returns. Third federal estimated tax payment also due.",
+    deadlines: [
+      { id: "26-09-15", date: "September 15, 2026", title: "Extended S-corp/partnership returns", detail: "Forms 1120-S/1065 due if applicable to your entity structure.", category: "federal" },
+      { id: "26-09-15b", date: "September 15, 2026", title: "Third 2026 federal estimated tax payment", detail: "Form 1040-ES quarterly payment.", category: "federal" },
+      { id: "26-09-20", date: "September 20, 2026", title: "MD Form 202 for August 2026 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+    ]
+  },
+  {
+    year: 2026, month: 10, name: "October", focus: "C-Corp Extensions",
+    summary: "October 15 closes the extended return window for C-corps and individuals. Finalize 280E disallowance and confirm Maryland subtraction modification.",
+    deadlines: [
+      { id: "26-10-15", date: "October 15, 2026", title: "Extended C-corp/individual returns due", detail: "Finalize 280E disallowance on federal and confirm Maryland subtraction on the MD return.", category: "federal" },
+      { id: "26-10-20", date: "October 20, 2026", title: "MD Form 202 for September 2026 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+    ]
+  },
+  {
+    year: 2026, month: 11, name: "November", focus: "Year-End Prep",
+    summary: "November is your pre-year-end METRC scrub. Identify stale inventory, products to discount, potential destruction events. Get the books ready for December 31.",
+    deadlines: [
+      { id: "26-11-20", date: "November 20, 2026", title: "MD Form 202 for October 2026 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+      { id: "26-11-30", date: "November 30, 2026", title: "Pre-year-end METRC scrub", detail: "Identify stale inventory, destruction events. Confirm year-end count plan.", category: "metrc" },
+    ]
+  },
+  {
+    year: 2026, month: 12, name: "December", focus: "Year-End Inventory",
+    summary: "December 31 is your formal year-end physical inventory count. Capture quantities and cost basis for tax and financial reporting.",
+    deadlines: [
+      { id: "26-12-15", date: "December 15, 2026", title: "Fourth 2026 federal estimated tax payment", detail: "Form 1040-ES final quarterly payment.", category: "federal" },
+      { id: "26-12-20", date: "December 20, 2026", title: "MD Form 202 for November 2026 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+      { id: "26-12-31", date: "December 31, 2026", title: "Formal year-end physical inventory count", detail: "Capture quantities and cost basis. Reconcile to METRC immediately — same day, not next week.", category: "metrc" },
+    ]
+  },
+  {
+    year: 2027, month: 1, name: "January", focus: "W-2s and 1099s",
+    summary: "January 31 is your hard deadline for W-2s and 1099-NEC issuance. Align wage and vendor totals with the general ledger and METRC-driven COGS reporting.",
+    deadlines: [
+      { id: "27-01-20", date: "January 20, 2027", title: "MD Form 202 for December 2026 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+      { id: "27-01-31", date: "January 31, 2027", title: "Issue W-2s and 1099-NECs", detail: "To employees and vendors for 2026. Align totals with general ledger.", category: "federal" },
+    ]
+  },
+  {
+    year: 2027, month: 2, name: "February", focus: "E-File Window",
+    summary: "February is the e-file window for 2026 W-2s and certain 1099s to SSA/IRS. Continue your monthly Form 202 cadence.",
+    deadlines: [
+      { id: "27-02-20", date: "February 20, 2027", title: "MD Form 202 for January 2027 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+      { id: "27-02-28", date: "Late February 2027", title: "E-file 2026 W-2s and 1099s to SSA/IRS", detail: "If not already filed in January.", category: "federal" },
+    ]
+  },
+  {
+    year: 2027, month: 3, name: "March", focus: "S-Corp / Partnership",
+    summary: "March 15 is the deadline for 2026 S-corp and partnership returns or extensions. Pre-filing review for C-corp and individual returns.",
+    deadlines: [
+      { id: "27-03-15", date: "March 15, 2027", title: "2026 S-corp/partnership returns", detail: "Or file extensions if that's your entity type.", category: "federal" },
+      { id: "27-03-20", date: "March 20, 2027", title: "MD Form 202 for February 2027 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+    ]
+  },
+  {
+    year: 2027, month: 4, name: "April", focus: "One-Year Review",
+    summary: "April 15 is the federal filing deadline for 2026 C-corp and individual returns (or extension). First 2027 estimated tax payment due. Compare year-over-year volumes and METRC trends.",
+    deadlines: [
+      { id: "27-04-15", date: "April 15, 2027", title: "2026 federal C-corp/individual returns due (or extend)", detail: "First 2027 estimated tax payment also due.", category: "federal" },
+      { id: "27-04-15b", date: "April 15, 2027", title: "2026 Maryland income tax due/extended", detail: "Claim Maryland subtraction for 280E-disallowed expenses.", category: "tax" },
+      { id: "27-04-20", date: "April 20, 2027", title: "MD Form 202 for March 2027 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+      { id: "27-04-20b", date: "April 20, 2027", title: "One-year post-launch review", detail: "Compare volumes, effective tax rate realization, METRC discrepancy trends. Refresh SOPs.", category: "metrc" },
+    ]
+  },
+  {
+    year: 2027, month: 5, name: "May", focus: "Year Two Begins",
+    summary: "Your second year of operations begins. Refresh SOPs, revisit COGS allocation methodology, and update your compliance calendar for the new fiscal year.",
+    deadlines: [
+      { id: "27-05-20", date: "May 20, 2027", title: "MD Form 202 for April 2027 sales", detail: "Monthly cannabis sales tax filing.", category: "tax" },
+    ]
+  },
+];
+
+const STORAGE_KEY = 'g4tc_calendar_progress_v1';
+let state = {
+  done: {},
+  filter: 'all',
+  category: 'all',
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state.done = JSON.parse(saved).done || {};
+  } catch (e) { state.done = {}; }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ done: state.done, savedAt: Date.now() }));
+  } catch (e) {}
+}
+
+function isOverdue(dateStr) {
+  const date = new Date(dateStr);
+  if (isNaN(date)) return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return date < today;
+}
+
+function toggleDeadline(id) {
+  state.done[id] = !state.done[id];
+  saveState();
+  render();
+}
+
+function expandDeadline(id) {
+  const el = document.querySelector('[data-id="' + id + '"]');
+  if (el) el.classList.toggle('expanded');
+}
+
+function setFilter(f) {
+  state.filter = f;
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+  render();
+}
+
+function setCategory(c) {
+  state.category = c;
+  document.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b.dataset.cat === c));
+  render();
+}
+
+function resetProgress() {
+  if (confirm('Reset all completed deadlines? This cannot be undone.')) {
+    state.done = {};
+    saveState();
+    render();
+  }
+}
+
+function getProgressQuote(pct) {
+  if (pct === 0) return 'Start here. Click any deadline to mark it done.';
+  if (pct < 25) return 'Audit-ready operators don\'t get ready for inspections — they stay ready.';
+  if (pct < 50) return 'Compliance is a system, not a checklist. You\'re building the system.';
+  if (pct < 75) return 'The discipline is showing. Keep going.';
+  if (pct < 100) return 'Almost there. The last few are the ones that matter most.';
+  return 'Audit-ready. This is what staying ready looks like.';
+}
+
+function render() {
+  let totalShown = 0;
+  let doneShown = 0;
+  let totalAll = 0;
+  let doneAll = 0;
+
+  const html = COMPLIANCE_DATA.map(month => {
+    const monthDeadlines = month.deadlines.filter(d => {
+      if (state.category !== 'all' && d.category !== state.category) return false;
+      const isDone = !!state.done[d.id];
+      const overdue = isOverdue(d.date) && !isDone;
+      if (state.filter === 'done' && !isDone) return false;
+      if (state.filter === 'upcoming' && (isDone || overdue)) return false;
+      if (state.filter === 'overdue' && (isDone || !overdue)) return false;
+      return true;
+    });
+
+    month.deadlines.forEach(d => {
+      totalAll++;
+      if (state.done[d.id]) doneAll++;
+    });
+
+    if (monthDeadlines.length === 0) return '';
+
+    const monthDoneCount = monthDeadlines.filter(d => state.done[d.id]).length;
+    totalShown += monthDeadlines.length;
+    doneShown += monthDoneCount;
+
+    const items = monthDeadlines.map(d => {
+      const isDone = !!state.done[d.id];
+      const overdue = isOverdue(d.date) && !isDone;
+      const classes = ['deadline'];
+      if (isDone) classes.push('done');
+      if (overdue) classes.push('overdue');
+      return `<div class="${classes.join(' ')}" data-id="${d.id}" onclick="expandDeadline('${d.id}')">
+        <div class="checkbox" onclick="event.stopPropagation(); toggleDeadline('${d.id}')"></div>
+        <div class="deadline-content">
+          <div class="deadline-meta">
+            <span class="deadline-date">${d.date}</span>
+            <span class="deadline-cat ${d.category}">${d.category.toUpperCase()}</span>
+          </div>
+          <div class="deadline-title">${d.title}</div>
+          <div class="deadline-detail">${d.detail}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `<section class="month-section">
+      <div class="month-header">
+        <div>
+          <span class="month-name">${month.name}<span class="year">${month.year}</span></span>
+        </div>
+        <span class="month-focus">${month.focus}</span>
+        <span class="month-progress">${monthDoneCount} of ${monthDeadlines.length} done</span>
+      </div>
+      <div class="month-summary">${month.summary}</div>
+      <div class="deadline-list">${items}</div>
+    </section>`;
+  }).join('');
+
+  const cal = document.getElementById('calendar');
+  cal.innerHTML = html || '<div class="empty-state">No deadlines match your filters. Try clicking "All" above.</div>';
+
+  document.getElementById('doneCount').textContent = doneAll;
+  document.getElementById('totalCount').textContent = totalAll;
+  const pct = totalAll === 0 ? 0 : Math.round((doneAll / totalAll) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressQuote').textContent = getProgressQuote(pct);
+}
+
+loadState();
+render();
+</script>
+
+</body>
+</html>
